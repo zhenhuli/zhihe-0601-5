@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geek Terminal - 极客命令行</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-content">
+    <div class="hero">
+      <h1 class="hero-title">GEEK TERMINAL</h1>
+      <p class="hero-subtitle">一个运行在浏览器中的自定义命令行系统</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="window.terminal && window.terminal.show()">
+          <span class="btn-icon">⌨</span> 打开终端
+        </button>
+        <span class="shortcut-hint">或按 <kbd>Ctrl</kbd> + <kbd>K</kbd></span>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🔤</div>
+        <h3>自定义脚本语言</h3>
+        <p>实现了完整的词法分析和递归下降解析器，支持管道符、引号参数和表达式计算</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📁</div>
+        <h3>虚拟文件系统</h3>
+        <p>内存中的树形文件系统，支持绝对/相对路径解析，可导出/导入 JSON 快照</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>异步任务队列</h3>
+        <p>支持 delay 等异步命令，执行期间显示加载状态，后续命令自动排队</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎬</div>
+        <h3>宏录制功能</h3>
+        <p>记录一系列命令并保存为宏，支持回放、保存和加载多个宏</p>
+      </div>
+    </div>
+
+    <div class="demo-section">
+      <h2>快速上手</h2>
+      <div class="demo-commands">
+        <div class="demo-item">
+          <code>calc 12 + 34 * 2</code>
+          <span class="demo-desc">计算表达式</span>
+        </div>
+        <div class="demo-item">
+          <code>list-files | grep txt</code>
+          <span class="demo-desc">管道过滤</span>
+        </div>
+        <div class="demo-item">
+          <code>write hello.txt "Hello World"</code>
+          <span class="demo-desc">写入文件</span>
+        </div>
+        <div class="demo-item">
+          <code>delay 1000 ; echo done</code>
+          <span class="demo-desc">异步等待</span>
+        </div>
+        <div class="demo-item">
+          <code>record-start</code>
+          <span class="demo-desc">开始宏录制</span>
+        </div>
+        <div class="demo-item">
+          <code>export-snapshot</code>
+          <span class="demo-desc">导出文件系统</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="architecture">
+      <h2>项目架构</h2>
+      <div class="arch-grid">
+        <div class="arch-item">
+          <span class="arch-file">parser.js</span>
+          <p>词法分析器 + 递归下降解析器</p>
+        </div>
+        <div class="arch-item">
+          <span class="arch-file">executor.js</span>
+          <p>命令执行器 + 异步任务队列</p>
+        </div>
+        <div class="arch-item">
+          <span class="arch-file">filesystem.js</span>
+          <p>虚拟文件系统 + 路径解析</p>
+        </div>
+        <div class="arch-item">
+          <span class="arch-file">history.js</span>
+          <p>命令历史记录管理</p>
+        </div>
+        <div class="arch-item">
+          <span class="arch-file">macroRecorder.js</span>
+          <p>宏录制与回放</p>
+        </div>
+        <div class="arch-item">
+          <span class="arch-file">uiTerminal.js</span>
+          <p>终端 UI 交互层</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="terminal-container"></div>
+
+  <script src="js/filesystem.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/executor.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/macroRecorder.js"></script>
+  <script src="js/uiTerminal.js"></script>
+</body>
+</html>
