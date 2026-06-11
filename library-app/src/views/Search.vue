@@ -17,40 +17,39 @@
     </div>
 
     <div class="search-content">
-      <div v-if="!hasSearched" class="search-history">
-        <div v-if="hotCategories.length > 0" class="history-section">
-          <div class="history-title">热门分类</div>
-          <div class="tag-list">
-            <span 
-              v-for="cat in hotCategories" 
-              :key="cat.id" 
-              class="tag"
-              @click="searchByCategory(cat.id)"
-            >
-              {{ cat.icon }} {{ cat.name }}
-            </span>
-          </div>
-        </div>
-
-        <div v-if="searchHistory.length > 0" class="history-section">
-          <div class="history-title">
-            <span>搜索历史</span>
-            <span class="clear-history" @click="clearHistory">清空</span>
-          </div>
-          <div class="tag-list">
-            <span 
-              v-for="(item, index) in searchHistory" 
-              :key="index" 
-              class="tag history-tag"
-              @click="searchKeyword(item)"
-            >
-              {{ item }}
-            </span>
-          </div>
+      <div v-if="hotCategories.length > 0" class="history-section">
+        <div class="history-title">热门分类</div>
+        <div class="tag-list">
+          <span 
+            v-for="cat in hotCategories" 
+            :key="cat.id" 
+            class="tag"
+            :class="{ active: activeCategory === cat.id }"
+            @click="searchByCategory(cat.id)"
+          >
+            {{ cat.icon }} {{ cat.name }}
+          </span>
         </div>
       </div>
 
-      <div v-else class="search-results">
+      <div v-if="!hasSearched && searchHistory.length > 0" class="history-section">
+        <div class="history-title">
+          <span>搜索历史</span>
+          <span class="clear-history" @click="clearHistory">清空</span>
+        </div>
+        <div class="tag-list">
+          <span 
+            v-for="(item, index) in searchHistory" 
+            :key="index" 
+            class="tag history-tag"
+            @click="searchKeyword(item)"
+          >
+            {{ item }}
+          </span>
+        </div>
+      </div>
+
+      <div v-if="hasSearched" class="search-results">
         <div v-if="loading" class="loading">
           <div class="loading-spinner"></div>
           <span>搜索中...</span>
@@ -107,6 +106,7 @@ const results = ref([])
 const displayResults = ref([])
 const loading = ref(false)
 const hasSearched = ref(false)
+const activeCategory = ref('')
 const page = ref(1)
 const pageSize = 10
 const searchHistory = ref([])
@@ -141,6 +141,7 @@ function doSearch() {
   
   loading.value = true
   hasSearched.value = true
+  activeCategory.value = ''
   
   setTimeout(() => {
     results.value = searchBooks(kw)
@@ -159,6 +160,7 @@ function searchKeyword(kw) {
 
 function searchByCategory(id) {
   keyword.value = ''
+  activeCategory.value = id
   hasSearched.value = true
   loading.value = true
   
@@ -173,6 +175,7 @@ function searchByCategory(id) {
 function clearKeyword() {
   keyword.value = ''
   hasSearched.value = false
+  activeCategory.value = ''
   results.value = []
   displayResults.value = []
   searchInput.value?.focus()
@@ -340,6 +343,13 @@ onMounted(() => {
   background: #f0f9ff;
   border-color: #4facfe;
   color: #4facfe;
+}
+
+.tag.active {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 500;
 }
 
 .history-tag {
