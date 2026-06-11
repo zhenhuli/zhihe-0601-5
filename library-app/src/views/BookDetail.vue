@@ -62,13 +62,32 @@
         <span class="btn-icon">{{ isFavorited ? '❤️' : '🤍' }}</span>
         <span class="btn-text">{{ isFavorited ? '已收藏' : '收藏' }}</span>
       </button>
+      <template v-if="isBorrowed && borrowRecord">
+        <button 
+          class="action-btn return-btn" 
+          :class="{ disabled: returning }"
+          @click="handleReturn"
+        >
+          <span v-if="returning" class="loading-dot"></span>
+          <span v-else>归还</span>
+        </button>
+        <button 
+          class="action-btn renew-btn" 
+          :class="{ disabled: borrowRecord.renewCount >= 1 || renewing }"
+          @click="handleRenew"
+        >
+          <span v-if="renewing" class="loading-dot"></span>
+          <span v-else-if="borrowRecord.renewCount >= 1">已续借</span>
+          <span v-else>续借</span>
+        </button>
+      </template>
       <button 
+        v-else
         class="action-btn borrow-btn" 
-        :class="{ disabled: available <= 0 || isBorrowed || borrowing }"
+        :class="{ disabled: available <= 0 || borrowing }"
         @click="handleBorrow"
       >
         <span v-if="borrowing" class="loading-dot"></span>
-        <span v-else-if="isBorrowed">已借阅</span>
         <span v-else-if="available <= 0">已借空</span>
         <span v-else>立即借阅</span>
       </button>
@@ -84,7 +103,7 @@ import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import Toast from '../components/Toast.vue'
 import { getBookById, categories } from '../data/books'
-import { borrowBook, addFavorite, removeFavorite, isFavorite, isBookBorrowed } from '../utils/storage'
+import { borrowBook, addFavorite, removeFavorite, isFavorite, isBookBorrowed, getBorrowRecords, returnBook, renewBook } from '../utils/storage'
 
 const route = useRoute()
 const router = useRouter()
@@ -92,12 +111,17 @@ const router = useRouter()
 const book = ref(null)
 const isFavorited = ref(false)
 const isBorrowed = ref(false)
+const borrowRecord = ref(null)
 const borrowing = ref(false)
+const returning = ref(false)
+const renewing = ref(false)
 const toastVisible = ref(false)
 const toastMessage = ref('')
 const toastType = ref('info')
 
 let borrowLock = false
+let returnLock = false
+let renewLock = false
 
 const available = computed(() => {
   if (!book.value) return 0
@@ -150,6 +174,7 @@ function handleBorrow() {
     if (res.success) {
       book.value.borrowed += 1
       isBorrowed.value = true
+      loadBorrowRecord()
       showToast('借阅成功', 'success')
       window.dispatchEvent(new Event('borrowUpdate'))
     } else {
@@ -158,11 +183,62 @@ function handleBorrow() {
   }, 800)
 }
 
+function handleReturn() {
+  if (!borrowRecord.value || returnLock || returning.value) return
+  
+  returnLock = true
+  returning.value = true
+  
+  setTimeout(() => {
+    const res = returnBook(borrowRecord.value.id)
+    returning.value = false
+    returnLock = false
+    
+    if (res.success) {
+      book.value.borrowed = Math.max(0, book.value.borrowed - 1)
+      isBorrowed.value = false
+      borrowRecord.value = null
+      showToast('归还成功', 'success')
+      window.dispatchEvent(new Event('borrowUpdate'))
+    } else {
+      showToast(res.message, 'error')
+    }
+  }, 800)
+}
+
+function handleRenew() {
+  if (!borrowRecord.value || borrowRecord.value.renewCount >= 1 || renewLock || renewing.value) return
+  
+  renewLock = true
+  renewing.value = true
+  
+  setTimeout(() => {
+    const res = renewBook(borrowRecord.value.id)
+    renewing.value = false
+    renewLock = false
+    
+    if (res.success) {
+      borrowRecord.value = res.record
+      showToast('续借成功，已延长30天', 'success')
+      window.dispatchEvent(new Event('borrowUpdate'))
+    } else {
+      showToast(res.message, 'error')
+    }
+  }, 800)
+}
+
+function loadBorrowRecord() {
+  if (!book.value) return
+  const records = getBorrowRecords()
+  borrowRecord.value = records.find(r => r.bookId === book.value.id && r.status === 'borrowing') || null
+}
+
 onMounted(() => {
   const bookId = route.params.id
   book.value = getBookById(bookId)
   isFavorited.value = isFavorite(bookId)
   isBorrowed.value = isBookBorrowed(bookId)
+  loadBorrowRecord()
   
   if (!book.value) {
     showToast('图书不存在', 'error')
@@ -360,6 +436,40 @@ onMounted(() => {
 }
 
 .borrow-btn.disabled {
+  background: #ccc;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.return-btn {
+  flex: 1;
+  background: #f5f6f8;
+  color: #666;
+  border: none;
+}
+
+.return-btn:active:not(.disabled) {
+  background: #e8e8e8;
+}
+
+.return-btn.disabled {
+  background: #e8e8e8;
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.renew-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #52c41a 0%, #95de64 100%);
+  color: #fff;
+  border: none;
+}
+
+.renew-btn:active:not(.disabled) {
+  opacity: 0.8;
+}
+
+.renew-btn.disabled {
   background: #ccc;
   color: #999;
   cursor: not-allowed;
