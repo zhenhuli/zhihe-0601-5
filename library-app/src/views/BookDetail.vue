@@ -98,7 +98,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import Toast from '../components/Toast.vue'
@@ -233,7 +233,7 @@ function loadBorrowRecord() {
   borrowRecord.value = records.find(r => r.bookId === book.value.id && r.status === 'borrowing') || null
 }
 
-onMounted(() => {
+function loadBookData() {
   const bookId = route.params.id
   book.value = getBookById(bookId)
   isFavorited.value = isFavorite(bookId)
@@ -244,6 +244,26 @@ onMounted(() => {
     showToast('图书不存在', 'error')
     setTimeout(() => router.back(), 1500)
   }
+}
+
+function onBorrowUpdate() {
+  if (book.value) {
+    isBorrowed.value = isBookBorrowed(book.value.id)
+    loadBorrowRecord()
+  }
+}
+
+onMounted(() => {
+  loadBookData()
+  window.addEventListener('borrowUpdate', onBorrowUpdate)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('borrowUpdate', onBorrowUpdate)
+})
+
+watch(() => route.params.id, () => {
+  loadBookData()
 })
 </script>
 
